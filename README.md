@@ -1,4 +1,4 @@
-# Docusaurus Book with AI Agents
+# Physical AI & Humanoid Robotics Textbook
 
 This project implements a Docusaurus book app with AI agents, authentication, personalization, and Urdu translation capabilities.
 
