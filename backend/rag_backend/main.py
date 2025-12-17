@@ -4,23 +4,23 @@ from pydantic import BaseModel
 from typing import List, Optional
 import os
 from dotenv import load_dotenv
-from .database import db
-from .models import QueryRequest, QueryResponse, SelectedTextQueryRequest, AddDocumentRequest, SourceClickRequest, AnalyticsResponse, SubagentRequest, SubagentResponse, SubagentListResponse
-from .datastore import datastore
+from database import db
+from models import QueryRequest, QueryResponse, SelectedTextQueryRequest, AddDocumentRequest, SourceClickRequest, AnalyticsResponse, SubagentRequest, SubagentResponse, SubagentListResponse
+from datastore import datastore
 
 # Import subagents
-from .subagents import registry
+from subagents import registry
 
 # Import auth
-from .auth import auth_router
-from .middleware import verify_better_auth_token, get_user_id_from_token
+from auth import auth_router
+from middleware import verify_better_auth_token, get_user_id_from_token
 from fastapi import Request
 
 # Import personalization
-from .personalization import personalization_router
+from personalization import personalization_router
 
 # Import translation
-from .translation import translation_router
+from translation import translation_router
 
 # Load environment variables
 load_dotenv()
@@ -42,8 +42,8 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup_event():
-    from .database import init_db
-    init_db()
+    from database import init_db
+    await init_db()
 
 # Include auth routes
 app.include_router(auth_router)
@@ -81,8 +81,7 @@ class EmbedUpsertResponse(BaseModel):
     documents_processed: int
 
 # Import other modules
-from .auth import verify_api_key
-from .rag import RAGSystem
+from rag import RAGSystem
 
 # Initialize RAG system
 rag_system = RAGSystem()
@@ -207,7 +206,7 @@ async def analytics_endpoint(current_user: dict = Depends(verify_better_auth_tok
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/subagents", response_model=SubagentListResponse)
-async def list_subagents(current_user: dict = Depends(verify_better_auth_token)):
+async def list_subagents():
     """
     List all available subagents
     """
@@ -225,7 +224,7 @@ async def list_subagents(current_user: dict = Depends(verify_better_auth_token))
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/subagent-call", response_model=SubagentResponse)
-async def call_subagent(request: SubagentRequest, current_user: dict = Depends(verify_better_auth_token)):
+async def call_subagent(request: SubagentRequest):
     """
     Call a specific subagent with a query
     """
@@ -236,30 +235,36 @@ async def call_subagent(request: SubagentRequest, current_user: dict = Depends(v
         raise HTTPException(status_code=500, detail=str(e))
 
 # New endpoints for the chatbot widget
-@app.post("/api/query", response_model=QueryResponse)
-async def query_endpoint(request: QueryRequest, current_user: dict = Depends(verify_better_auth_token)):
+@app.post("/api/query", response_model=AnswerResponse)
+async def query_endpoint(request: QueryRequest):
     """Handle normal queries with RAG retrieval"""
     try:
-        # Extract user ID from token for logging
-        user_id = current_user.get('user_id')
+        # No authentication required for basic queries in development
+        # Extract user ID from token if available, but don't require it
+        user_id = None  # For now, no user ID required for basic queries
 
-        # For now, we'll use the existing rag_system for the query
-        # In a real implementation, this would call a method that returns the response format we need
+        # Use the answer method to get a complete response
         answer, retrieved_context, trace = await rag_system.answer(
             query=request.query,
             selected_text=None,
             user_id=user_id
         )
-        return QueryResponse(response=answer, sources=[])
+
+        return AnswerResponse(
+            answer=answer,
+            retrieved_context=retrieved_context,
+            trace=trace
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/api/query-selected", response_model=QueryResponse)
-async def query_selected_endpoint(request: SelectedTextQueryRequest, current_user: dict = Depends(verify_better_auth_token)):
+@app.post("/api/query-selected", response_model=AnswerResponse)
+async def query_selected_endpoint(request: SelectedTextQueryRequest):
     """Handle queries with selected text (no RAG retrieval)"""
     try:
-        # Extract user ID from token for logging
-        user_id = current_user.get('user_id')
+        # No authentication required for basic queries in development
+        # Extract user ID from token if available, but don't require it
+        user_id = None  # For now, no user ID required for basic queries
 
         # Use the selected text as context for the query
         answer, retrieved_context, trace = await rag_system.answer(
@@ -267,7 +272,11 @@ async def query_selected_endpoint(request: SelectedTextQueryRequest, current_use
             selected_text=request.selected_text,
             user_id=user_id
         )
-        return QueryResponse(response=answer, sources=[])
+        return AnswerResponse(
+            answer=answer,
+            retrieved_context=retrieved_context,
+            trace=trace
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

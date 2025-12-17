@@ -73,6 +73,29 @@ class OpenAIEmbeddingProvider:
             print(f"Error generating OpenAI embeddings: {e}")
             return [[0.1] * 1536 for _ in texts]  # OpenAI embeddings are 1536-dim
 
+# Mock embedding provider for development without API keys
+class MockEmbeddingProvider:
+    def __init__(self):
+        print("Using mock embedding provider - for development only")
+
+    async def embed_text(self, texts: Union[str, List[str]]) -> List[List[float]]:
+        """
+        Generate mock embeddings for development
+        """
+        import numpy as np
+        if isinstance(texts, str):
+            texts = [texts]
+
+        # Generate consistent mock embeddings based on text content
+        embeddings = []
+        for text in texts:
+            # Create a simple hash-based embedding for consistency
+            hash_val = hash(text) % (10 ** 8)
+            embedding = [((hash_val + i) % 1000) / 1000.0 for i in range(768)]
+            embeddings.append(embedding)
+
+        return embeddings
+
 # Universal embedding provider that can use different backends
 class UniversalEmbeddingProvider:
     def __init__(self):
@@ -82,7 +105,9 @@ class UniversalEmbeddingProvider:
         elif os.getenv("OPENAI_API_KEY"):
             self.provider = OpenAIEmbeddingProvider()
         else:
-            raise ValueError("Either GEMINI_API_KEY or OPENAI_API_KEY must be set")
+            # Use mock provider when no API keys are available
+            print("No embedding API keys found, using mock provider")
+            self.provider = MockEmbeddingProvider()
 
     async def embed_text(self, texts: Union[str, List[str]]) -> List[List[float]]:
         """

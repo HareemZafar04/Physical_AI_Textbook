@@ -1,6 +1,6 @@
 import asyncpg
 from typing import Optional, List, Dict, Any
-from .database import db
+from database import db
 import uuid
 
 class DataStore:

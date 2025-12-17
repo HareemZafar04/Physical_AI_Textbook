@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 class TranslationService {
   constructor() {
-    this.apiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.REACT_APP_GOOGLE_GEMINI_API_KEY;
+    this.apiKey = (typeof window !== 'undefined' ? window.ENV?.GOOGLE_GEMINI_API_KEY || window.ENV?.REACT_APP_GOOGLE_GEMINI_API_KEY : null) || process.env.GOOGLE_GEMINI_API_KEY || process.env.REACT_APP_GOOGLE_GEMINI_API_KEY;
     this.genAI = this.apiKey ? new GoogleGenerativeAI(this.apiKey) : null;
     this.model = this.genAI?.getGenerativeModel({ model: 'gemini-pro' });
   }

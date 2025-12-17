@@ -1,6 +1,6 @@
 # RAG Chat Widget for Docusaurus
 
-A professional, lightweight chat widget integrated with the RAG (Retrieval-Augmented Generation) backend that allows users to ask questions about the documentation. Features a modern UI that matches the Physical AI & Humanoid Robotics book theme with dark/light mode support and responsive design.
+A professional, lightweight chat widget integrated with the RAG (Retrieval-Augmented Generation) backend that allows users to ask questions about the documentation. Features a modern UI that matches the Embodied Intelligence book theme with dark/light mode support and responsive design.
 
 ## Features
 

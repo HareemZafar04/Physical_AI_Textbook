@@ -3,8 +3,8 @@
 
 export const translationConfig = {
   // API endpoints
-  authApiUrl: process.env.AUTH_API_URL || 'http://localhost:4000',
-  agentTranslatorUrl: process.env.AGENT_TRANSLATOR_URL || 'http://localhost:8003',
+  authApiUrl: (typeof window !== 'undefined' ? window.ENV?.AUTH_API_URL : null) || process.env.AUTH_API_URL || 'http://localhost:4000',
+  agentTranslatorUrl: (typeof window !== 'undefined' ? window.ENV?.AGENT_TRANSLATOR_URL : null) || process.env.AGENT_TRANSLATOR_URL || 'http://localhost:8003',
   
   // Supported languages
   supportedLanguages: ['ur', 'en'], // Urdu, English

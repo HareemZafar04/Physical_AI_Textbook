@@ -10,7 +10,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Physical AI & Humanoid Robotics Textbook',
+  title: 'Embodied Intelligence: AI for Physical Systems and Humanoid Robots',
   tagline: 'Teaching Embodied Intelligence with AI Agents',
   favicon: 'img/favicon.svg',
 
@@ -121,7 +121,7 @@ const config = {
       image: 'img/logo.svg',
       navbar: {
         logo: {
-          alt: 'Physical AI Humanoid Textbook Logo',
+          alt: 'Embodied Intelligence Book Logo',
           src: 'img/logo.svg',
           srcDark: 'img/logo-dark.svg',
         },
@@ -134,7 +134,7 @@ const config = {
           },
           {to: '/blog', label: 'Blog', position: 'left'},
           {
-            href: 'https://github.com/m-hunzala/physical-ai-book',
+            href: 'https://github.com',
             label: 'GitHub',
             position: 'right',
           },
@@ -144,7 +144,7 @@ const config = {
       footer: {
         style: 'dark',
         logo: {
-          alt: 'Physical AI Humanoid Textbook Logo',
+          alt: 'Embodied Intelligence Book Logo',
           src: 'img/logo.svg',
           srcDark: 'img/logo-dark.svg',
           href: '/',
@@ -165,15 +165,15 @@ const config = {
             items: [
               {
                 label: 'X',
-                href: 'https://x.com/MrHunzala5787',
+                href: 'https://x.com',
               },
                {
                 label: 'GitHub',
-                href: 'https://github.com/m-hunzala',
+                href: 'https://github.com',
               },
               {
                 label: 'Linkedin',
-                href: 'https://www.linkedin.com/in/m-hunzala/',
+                href: 'https://www.linkedin.com',
               },
              
             ],
@@ -191,16 +191,16 @@ const config = {
               },
               {
                 label: 'Instagram',
-                href: 'https://www.instagram.com/___hunzala/',
+                href: 'https://www.instagram.com',
               },
               {
                 label: 'Portfolio',
-                href: 'https://muhammad-hunzala.vercel.app/',
+                href: 'https://vercel.com',
               },
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Physical AI & Humanoid Robotics Textbook.`,
+        copyright: `Copyright © ${new Date().getFullYear()} Embodied Intelligence: AI for Physical Systems and Humanoid Robots.`,
       },
       prism: {
         theme: prismThemes.github,

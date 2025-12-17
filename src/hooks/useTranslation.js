@@ -11,7 +11,7 @@ const useTranslation = () => {
 
     try {
       // Use the translation endpoint from the auth service
-      const authApiUrl = process.env.AUTH_API_URL || 'http://localhost:4000';
+      const authApiUrl = (typeof window !== 'undefined' ? window.ENV?.AUTH_API_URL : null) || process.env.AUTH_API_URL || 'http://localhost:4000';
 
       const response = await fetch(`${authApiUrl}/api/translate`, {
         method: 'POST',

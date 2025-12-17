@@ -3,6 +3,7 @@ import asyncpg
 from typing import Optional
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
+import aiosqlite
 
 load_dotenv()
 
@@ -16,20 +17,26 @@ class Database:
     async def connect(self):
         """Create connection pool"""
         try:
-            self.pool = await asyncpg.create_pool(
-                dsn=self.db_url,
-                min_size=1,
-                max_size=10,
-                command_timeout=60,
-            )
-            print("Successfully connected to Neon database")
+            if self.db_url.startswith("sqlite"):
+                # For SQLite, we'll use aiosqlite instead of asyncpg
+                print("Using SQLite database")
+                self.pool = self.db_url  # Store the path for SQLite
+            else:
+                # For Postgres (Neon), use asyncpg
+                self.pool = await asyncpg.create_pool(
+                    dsn=self.db_url,
+                    min_size=1,
+                    max_size=10,
+                    command_timeout=60,
+                )
+                print("Successfully connected to Neon database")
         except Exception as e:
-            print(f"Error connecting to Neon database: {e}")
+            print(f"Error connecting to database: {e}")
             raise
 
     async def disconnect(self):
         """Close connection pool"""
-        if self.pool:
+        if self.pool and isinstance(self.pool, asyncpg.pool.Pool):
             await self.pool.close()
 
     @asynccontextmanager
@@ -38,11 +45,23 @@ class Database:
         if not self.pool:
             await self.connect()
 
-        conn = await self.pool.acquire()
-        try:
-            yield conn
-        finally:
-            await self.pool.release(conn)
+        if isinstance(self.pool, str) and self.pool.startswith("sqlite"):
+            # For SQLite, create a connection
+            async with aiosqlite.connect(self.pool) as conn:
+                yield conn
+        else:
+            # For Postgres, acquire from pool
+            conn = await self.pool.acquire()
+            try:
+                yield conn
+            finally:
+                await self.pool.release(conn)
+
+async def init_db():
+    """Initialize the database and create required tables"""
+    # For now, just connect to the database
+    # In a real implementation, you would create tables here
+    await db.connect()
 
 # Global database instance
 db = Database()
